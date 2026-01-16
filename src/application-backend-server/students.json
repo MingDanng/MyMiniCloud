@@ -1,0 +1,32 @@
+[
+    {
+        "id": "SV01",
+        "name": "Nguyen Phuc Minh Dang",
+        "major": "Cloud Computing",
+        "gpa": 3.8
+    },
+    {
+        "id": "SV02",
+        "name": "Nguyen Tri Thuc",
+        "major": "Information Security",
+        "gpa": 3.9
+    },
+    {
+        "id": "SV03",
+        "name": "Vladimir Putin",
+        "major": "Software Engineering",
+        "gpa": 3.5
+    },
+    {
+        "id": "SV04",
+        "name": "Le Tri",
+        "major": "Data Science",
+        "gpa": 3.7
+    },
+    {
+        "id": "SV05",
+        "name": "Daniel Hofuson",
+        "major": "AI Assistant",
+        "gpa": 4.0
+    }
+]

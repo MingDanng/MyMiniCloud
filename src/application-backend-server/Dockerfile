@@ -1,0 +1,6 @@
+FROM python:3.11-alpine
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir --default-timeout=1000 flask requests python-jose
+EXPOSE 8081
+CMD ["python","app.py"]

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyMiniCloud sv2 - Dashboard</title>
+    <style>
+        body { background-color: #232f3e; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .project-id { position: absolute; top: 10px; left: 20px; color: #aab7c4; font-family: 'Consolas', monospace; font-size: 0.9em; pointer-events: none; z-index: 100; }
+        .aws-container { background-color: #ffffff; width: 90%; max-width: 1000px; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); text-align: center; position: relative; z-index: 10; }
+        h1 { color: #ec7211; font-size: 2.5em; margin-bottom: 10px; }
+        .service-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .service-card { background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; width: 200px; padding: 20px; text-decoration: none; color: #232f3e; transition: 0.3s; display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; z-index: 20; }
+        .service-card:hover { transform: translateY(-5px); border-color: #ec7211; box-shadow: 0 5px 15px rgba(0,0,0,0.1); background-color: #fff; }
+        .icon { font-size: 3em; margin-bottom: 15px; }
+        .service-title { font-weight: bold; font-size: 1.2em; margin-bottom: 5px; }
+        .service-desc { font-size: 0.85em; color: #666; }
+        
+        .server-badge { position: absolute; top: 10px; right: 20px; background-color: #28a745; color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 0.8em; z-index: 100; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="project-id">🆔 NguyenPhucMinhDang_NguyenTriThucminicloud</div>
+    <div class="server-badge">SERVER 2</div> <!-- Nhãn Server 2 -->    <div class="aws-container">
+        <h1>☁️ MyMiniCloud Console</h1>
+        <p style="color:#555; margin-bottom:40px">Central management dashboard for all your cloud services</p>
+        <div class="service-grid">
+            <a href="/blog/" class="service-card"><span class="icon">📝</span><span class="service-title">Web Blog</span><span class="service-desc">Static Website</span></a>
+            <a href="/api/student" class="service-card"><span class="icon">⚙️</span><span class="service-title">Backend API</span><span class="service-desc">Python Flask</span></a>
+            <a href="/auth/" class="service-card"><span class="icon">🔐</span><span class="service-title">Identity</span><span class="service-desc">Keycloak SSO</span></a>
+            <a href="http://localhost:9001" target="_blank" class="service-card"><span class="icon">🗄️</span><span class="service-title">Object Storage</span><span class="service-desc">MinIO S3</span></a>
+            <a href="http://localhost:3000" target="_blank" class="service-card"><span class="icon">📊</span><span class="service-title">Monitoring</span><span class="service-desc">Grafana</span></a>
+        </div>
+    </div>
+</body>
+</html>

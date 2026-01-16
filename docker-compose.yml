@@ -1,0 +1,167 @@
+version: '3.8'
+
+networks:
+  cloud-net:
+    name: cloud-net
+
+services:
+  # WEB 1: Lấy code từ thư mục web-frontend-server
+  web:
+    build: ./web-frontend-server
+    image: hotensv/web:dev
+    container_name: web
+    networks:
+      - cloud-net
+    ports:
+      - "8080:80"
+    # Mount volume để sửa code cập nhật ngay
+#    volumes:
+#      - ./web-frontend-server/html:/usr/share/nginx/html
+    restart: unless-stopped
+
+  # WEB 2: Lấy code từ thư mục web-frontend-server-2 (Mới tạo)
+  web2:
+    build: ./web-frontend-server-2  # 👈 TRỎ VÀO THƯ MỤC MỚI CỦA BẠN
+    image: hotensv/web2:dev
+    container_name: web2
+    networks:
+      - cloud-net
+    # Web 2 không cần mở port ra ngoài, Nginx Proxy sẽ gọi nó
+#    volumes:
+#     - ./web-frontend-server-2/html:/usr/share/nginx/html
+    restart: unless-stopped
+
+  # 2. Application Backend Server
+  app-server:
+    build: ./application-backend-server
+    image: hotensv/app:dev
+    container_name: app-server
+    networks:
+      - cloud-net
+    ports:
+      - "8085:8081"
+    environment:
+      
+      OIDC_ISSUER: "http://keycloak:8080/realms/521h0497_521h0311minicloud-realm"
+      OIDC_AUDIENCE: "flask-app"
+    restart: unless-stopped
+
+  # 3. Database Server
+  db:
+    image: mariadb:11
+    container_name: db
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: minicloud
+    volumes:
+      - ./relational-database-server/init:/docker-entrypoint-initdb.d:ro
+      # Thêm volume bền vững để dữ liệu không mất khi restart
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 4. Authentication Server (Keycloak)
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: "localhost"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      # 👇 QUAN TRỌNG: Sửa lỗi redirect 404 khi chạy qua Proxy
+      KC_HTTP_RELATIVE_PATH: "/auth"
+    ports:
+      - "8081:8080"
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 5. Storage Server (MinIO)
+  minio:
+    image: minio/minio
+    container_name: minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - ./object-storage-server/data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 6. DNS Server (Bind9)
+  dns-server:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: dns-server
+    ports:
+      - "1053:53/udp"
+    volumes:
+      # 👇 Đã fix lỗi DNS: Chỉ mount các file con, không mount named.conf gốc
+      - ./internal-dns-server/named.conf.options:/etc/bind/named.conf.options
+      - ./internal-dns-server/named.conf.local:/etc/bind/named.conf.local
+      - ./internal-dns-server/db.cloud.local:/etc/bind/db.cloud.local
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 7. Monitoring Node Exporter
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    ports:
+      - "9100:9100"
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 8. Monitoring Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring-prometheus-server/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 9. Grafana Dashboard
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+  # 10. API Gateway Proxy (Nginx)
+  proxy:
+    image: nginx:stable
+    container_name: proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./api-gateway-proxy-server/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+      - web2
+      - app-server
+      - keycloak
+    networks:
+      - cloud-net
+    restart: unless-stopped
+
+volumes:
+  db_data:
